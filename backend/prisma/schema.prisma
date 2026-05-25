@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  role         Role     @default(DATA_MANAGER)
+  initials     String
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+}
+
+enum Role {
+  DATA_MANAGER
+  FIELD_TECHNICIAN
+}
+
+model Screening {
+  id              String      @id @default(uuid())
+  screeningId     String      @unique
+  dateInterview   DateTime
+  healthFacility  String
+  dob             DateTime?
+  ageYears        Int?
+  ageMonths       Int?
+  studyEligibility Boolean    @default(false)
+  consented       Boolean     @default(false)
+  notes           Json?
+  createdBy       String?
+  updatedBy       String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  enrolment       Enrolment?
+  closeout        Closeout?
+}
+
+model Enrolment {
+  id            String    @id @default(uuid())
+  screening     Screening @relation(fields: [screeningId], references: [id])
+  screeningId   String    @unique
+  demographics  Json?
+  createdBy     String?
+  updatedBy     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  delivery      Delivery?
+}
+
+model Delivery {
+  id           String    @id @default(uuid())
+  enrolment    Enrolment @relation(fields: [enrolmentId], references: [id])
+  enrolmentId  String    @unique
+  deliveryData Json?
+  createdBy    String?
+  updatedBy    String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Closeout {
+  id           String    @id @default(uuid())
+  screening    Screening @relation(fields: [screeningId], references: [id])
+  screeningId  String    @unique
+  status       String?
+  closeoutData Json?
+  createdBy    String?
+  updatedBy    String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
